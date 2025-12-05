@@ -1,0 +1,55 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.core.config import settings
+
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version=settings.VERSION,
+    description="Multi-tenant SaaS chatbot with RAG capabilities",
+    docs_url="/docs" if settings.ENVIRONMENT != "production" else None,
+    redoc_url="/redoc" if settings.ENVIRONMENT != "production" else None,
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.BACKEND_CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "SaaS Chatbot API",
+        "version": settings.VERSION,
+        "status": "healthy",
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for monitoring"""
+    return {"status": "healthy"}
+
+
+# Router registration will be added in Sprint 1+
+# from app.api.routes import auth, tenants, documents, chat, billing
+# app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
+# app.include_router(tenants.router, prefix="/api/tenants", tags=["tenants"])
+# app.include_router(documents.router, prefix="/api/documents", tags=["documents"])
+# app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
+# app.include_router(billing.router, prefix="/api/billing", tags=["billing"])
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=settings.ENVIRONMENT == "development",
+    )
