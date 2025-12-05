@@ -96,7 +96,7 @@ class Membership(Base):
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     tenant_id = Column(UUID(as_uuid=True), ForeignKey("tenants.id"), nullable=False)
-    role = Column(Enum(UserRole), default=UserRole.MEMBER, nullable=False)
+    role = Column(String, default="MEMBER", nullable=False)  # MEMBER, ADMIN, OWNER
     created_at = Column(DateTime, default=datetime.utcnow)
 
     # Relationships

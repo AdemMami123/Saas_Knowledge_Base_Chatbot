@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.api.routes import auth, tenants
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -35,10 +36,12 @@ async def health_check():
     return {"status": "healthy"}
 
 
-# Router registration will be added in Sprint 1+
-# from app.api.routes import auth, tenants, documents, chat, billing
-# app.include_router(auth.router, prefix="/api/auth", tags=["auth"])
-# app.include_router(tenants.router, prefix="/api/tenants", tags=["tenants"])
+# Register routers
+app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
+app.include_router(tenants.router, prefix="/api/tenants", tags=["Tenants"])
+
+# Future routers:
+# from app.api.routes import documents, chat, billing
 # app.include_router(documents.router, prefix="/api/documents", tags=["documents"])
 # app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
 # app.include_router(billing.router, prefix="/api/billing", tags=["billing"])

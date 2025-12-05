@@ -34,13 +34,13 @@ export default function HomePage() {
 
         <div className="flex justify-center gap-4 mt-12">
           <a
-            href="/sign-up"
+            href="/register"
             className="px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:opacity-90 transition-opacity"
           >
             Get Started
           </a>
           <a
-            href="/sign-in"
+            href="/login"
             className="px-6 py-3 border border-border rounded-lg font-semibold hover:bg-secondary transition-colors"
           >
             Sign In

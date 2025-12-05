@@ -1,6 +1,45 @@
-# Backend README
+# SaaS Chatbot Backend API
 
-FastAPI backend for the SaaS Chatbot application with RAG capabilities.
+Production-ready FastAPI backend with authentication, multi-tenancy, RAG capabilities, and role-based access control.
+
+## 🚀 Quick Start
+
+### 1. Install & Configure
+
+```powershell
+# Install dependencies
+pip install -r requirements.txt
+
+# Copy and configure environment
+cp .env.example .env
+# Edit .env with your Neon PostgreSQL credentials
+```
+
+### 2. Run Server
+
+```powershell
+python -m uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Test API
+
+```powershell
+.\quick_test.ps1
+```
+
+**Server**: http://127.0.0.1:8000  
+**API Docs**: http://127.0.0.1:8000/docs
+
+## ✅ Sprint 2 Complete
+
+- ✅ Email/password authentication with JWT
+- ✅ HTTP-only cookie-based sessions
+- ✅ Multi-tenant architecture
+- ✅ Role-based access control (MEMBER/ADMIN/OWNER)
+- ✅ Tenant management APIs
+- ✅ Secure password hashing with bcrypt
+
+See [SPRINT2_COMPLETE.md](./SPRINT2_COMPLETE.md) for complete documentation.
 
 ## Tech Stack
 

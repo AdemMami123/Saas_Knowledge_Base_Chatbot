@@ -1,6 +1,15 @@
 import axios, { AxiosInstance, AxiosError } from 'axios'
+import type {
+  User,
+  Tenant,
+  TenantWithRole,
+  AuthResponse,
+  RegisterRequest,
+  LoginRequest,
+  CreateTenantRequest,
+} from './types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000'
 
 class ApiClient {
   private client: AxiosInstance
@@ -11,16 +20,19 @@ class ApiClient {
       headers: {
         'Content-Type': 'application/json',
       },
+      withCredentials: true, // Important: enables cookie sending/receiving
     })
 
-    // Request interceptor to add auth token
+    // Request interceptor to add tenant header
     this.client.interceptors.request.use(
       (config) => {
-        // Add auth token from session/cookie in Sprint 1
-        // const token = getToken()
-        // if (token) {
-        //   config.headers.Authorization = `Bearer ${token}`
-        // }
+        // Add X-Tenant-ID header from localStorage
+        if (typeof window !== 'undefined') {
+          const tenantId = localStorage.getItem('current_tenant_id')
+          if (tenantId && config.headers) {
+            config.headers['X-Tenant-ID'] = tenantId
+          }
+        }
         return config
       },
       (error) => {
@@ -31,11 +43,14 @@ class ApiClient {
     // Response interceptor for error handling
     this.client.interceptors.response.use(
       (response) => response,
-      (error: AxiosError) => {
+      (error: AxiosError<{ detail: string }>) => {
         // Handle common errors
         if (error.response?.status === 401) {
           // Handle unauthorized - redirect to login
-          console.error('Unauthorized - redirecting to login')
+          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+            console.error('Unauthorized - redirecting to login')
+            window.location.href = '/login'
+          }
         }
         return Promise.reject(error)
       }
@@ -43,17 +58,21 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async login(email: string, password: string) {
+  async register(data: RegisterRequest): Promise<AuthResponse> {
+    const response = await this.client.post('/api/auth/register', data)
+    return response.data
+  }
+
+  async login(email: string, password: string): Promise<AuthResponse> {
     const response = await this.client.post('/api/auth/login', { email, password })
     return response.data
   }
 
-  async logout() {
-    const response = await this.client.post('/api/auth/logout')
-    return response.data
+  async logout(): Promise<void> {
+    await this.client.post('/api/auth/logout')
   }
 
-  async getCurrentUser() {
+  async getCurrentUser(): Promise<User> {
     const response = await this.client.get('/api/auth/me')
     return response.data
   }
@@ -102,13 +121,27 @@ class ApiClient {
   }
 
   // Tenant endpoints
-  async getTenants() {
+  async getTenants(): Promise<TenantWithRole[]> {
     const response = await this.client.get('/api/tenants')
+    return response.data.tenants // Backend returns { tenants: [...] }
+  }
+
+  async getCurrentTenant(): Promise<TenantWithRole> {
+    const response = await this.client.get('/api/tenants/current')
     return response.data
   }
 
-  async createTenant(name: string) {
-    const response = await this.client.post('/api/tenants', { name })
+  async createTenant(data: CreateTenantRequest): Promise<TenantWithRole> {
+    const response = await this.client.post('/api/tenants', data)
+    return response.data
+  }
+
+  async switchTenant(tenantId: string): Promise<{ message: string }> {
+    const response = await this.client.post('/api/tenants/switch', { tenant_id: tenantId })
+    // Update localStorage with new tenant ID
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('current_tenant_id', tenantId)
+    }
     return response.data
   }
 
