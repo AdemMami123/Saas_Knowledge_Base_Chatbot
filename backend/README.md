@@ -33,10 +33,16 @@ FastAPI backend for the SaaS Chatbot application with RAG capabilities.
    # Edit .env with your values
    ```
 
-4. **Start infrastructure** (PostgreSQL, Redis)
-   ```bash
-   cd ../infra
-   docker-compose up -d
+4. **Configure Neon Database**
+   
+   We use **Neon** (managed PostgreSQL) instead of local Docker:
+   - pgvector extension pre-installed
+   - No local setup needed
+   - Production-ready from day 1
+   
+   Update `.env` with your Neon connection string:
+   ```env
+   DATABASE_URL=postgresql://neondb_owner:...@...neon.tech/neondb?sslmode=require
    ```
 
 5. **Run migrations**
@@ -49,7 +55,12 @@ FastAPI backend for the SaaS Chatbot application with RAG capabilities.
    uvicorn app.main:app --reload --port 8000
    ```
 
-7. **Access API**
+7. **Test database connection**
+   ```bash
+   python test_db.py
+   ```
+
+8. **Access API**
    - API: http://localhost:8000
    - Docs: http://localhost:8000/docs
    - ReDoc: http://localhost:8000/redoc

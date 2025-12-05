@@ -44,8 +44,8 @@ saas_chatbot/
 
 - Node.js 18+ and pnpm/npm
 - Python 3.11+
-- Docker and Docker Compose
-- PostgreSQL 15+ (or use Docker)
+- Neon account (free tier available)
+- OpenAI API key
 
 ### Local Development Setup
 
@@ -57,13 +57,7 @@ saas_chatbot/
    # Edit .env with your local values
    ```
 
-2. **Start infrastructure services**
-   ```bash
-   cd infra
-   docker-compose up -d
-   ```
-
-3. **Setup Backend**
+2. **Setup Backend**
    ```bash
    cd backend
    python -m venv venv
@@ -76,19 +70,28 @@ saas_chatbot/
    # Start server
    uvicorn app.main:app --reload --port 8000
    ```
-
-4. **Setup Frontend**
-   ```bash
-   cd frontend
-   pnpm install
-   pnpm dev
-   ```
-
-5. **Access the application**
+   # Run migrations (creates tables in Neon)
+   alembic upgrade head
+   
+   # Test database connection
+   python test_db.py
+   
+   # Start server
+   uvicorn app.main:app --reload --port 8000
+4. **Access the application**
    - Frontend: http://localhost:3000
    - Backend API: http://localhost:8000
    - API Docs: http://localhost:8000/docs
 
+**Note**: We use Neon (managed PostgreSQL) instead of local Docker. This means:
+- ✅ No Docker setup required
+See `.env.example` for all required environment variables. Key variables:
+
+- `DATABASE_URL`: Neon PostgreSQL connection string (required)
+- `OPENAI_API_KEY`: OpenAI API key for embeddings/chat (required)
+- `NEXTAUTH_SECRET`: NextAuth.js secret (required)
+- `S3_*`: S3-compatible storage credentials (optional for Sprint 1)
+- `STRIPE_*`: Payment provider credentials (Sprint 5)
 ## 🔑 Environment Variables
 
 See `.env.example` for all required environment variables. Key variables:
@@ -110,17 +113,18 @@ See `.env.example` for all required environment variables. Key variables:
 - **React Query**: Server state management
 - **Zustand**: Client state management
 
-### Backend
-- **FastAPI**: High-performance Python web framework
-- **LangChain**: RAG orchestration
-- **SQLAlchemy**: ORM
-- **Alembic**: Database migrations
-- **Celery/Dramatiq**: Background job processing
-- **pgvector**: Vector similarity search
-- **OpenAI**: Embeddings and LLM
-
 ## 🗓️ Development Workflow (VibeCode-Style Sprints)
 
+We follow a sprint-based development workflow with clear deliverables:
+
+- **Sprint 0**: Planning & repository setup ✅
+- **Sprint 1**: Infrastructure & database setup ✅
+- **Sprint 2**: Authentication & multi-tenancy
+- **Sprint 3**: Document upload & ingestion pipeline
+- **Sprint 4**: RAG implementation & chat interface
+- **Sprint 5**: Workspace management & collaboration
+- **Sprint 6**: Billing & subscription management
+- **Sprint 7**: Production hardening & deployment
 We follow a sprint-based development workflow with clear deliverables:
 
 - **Sprint 0**: Planning & repository setup ✅
