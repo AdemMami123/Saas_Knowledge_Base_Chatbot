@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useAppStore } from '@/lib/store'
+import { useAuth } from '@/lib/hooks'
 import { DashboardHeader } from './components/DashboardHeader'
 import { DashboardSidebar } from './components/DashboardSidebar'
 
@@ -12,16 +12,21 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const router = useRouter()
-  const { user, isAuthenticated } = useAppStore()
+  const { user, isAuthenticated, isLoading } = useAuth()
 
   useEffect(() => {
-    // Redirect to login if not authenticated
-    if (!isAuthenticated || !user) {
+    // Only redirect if auth is done loading and user is not authenticated
+    if (!isLoading && !isAuthenticated) {
       router.push('/login')
     }
-  }, [isAuthenticated, user, router])
+  }, [isLoading, isAuthenticated, router])
 
-  // Don't render dashboard if not authenticated
+  // Show nothing while loading auth
+  if (isLoading) {
+    return null
+  }
+
+  // Show nothing while redirecting
   if (!isAuthenticated || !user) {
     return null
   }

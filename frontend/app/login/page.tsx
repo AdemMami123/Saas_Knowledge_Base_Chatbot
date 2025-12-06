@@ -24,9 +24,13 @@ export default function LoginPage() {
       // Login and get user + tenant data
       const data = await apiClient.login(email, password)
       
+      console.log('Login response:', data)
+      
       // Set user and tenant in store
       setUser(data.user)
       setCurrentTenant(data.tenant)
+      
+      console.log('User and tenant set in store. Tenant ID:', data.tenant.id)
       
       // Wait a bit for cookie to be set properly
       await new Promise(resolve => setTimeout(resolve, 100))
@@ -34,12 +38,15 @@ export default function LoginPage() {
       // Fetch all user's tenants
       try {
         const tenants = await apiClient.getTenants()
+        console.log('Fetched tenants:', tenants)
         setTenants(tenants)
       } catch (err) {
         console.error('Failed to fetch tenants:', err)
         // Continue anyway - we have the default tenant from login
         setTenants([data.tenant])
       }
+      
+      console.log('Redirecting to dashboard...')
       
       // Redirect to dashboard
       router.push('/dashboard')

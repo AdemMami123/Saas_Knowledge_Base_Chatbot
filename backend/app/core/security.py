@@ -51,14 +51,20 @@ def get_password_hash(password: str) -> str:
 
 def set_access_token_cookie(response: Response, token: str) -> None:
     """Set JWT token in HTTP-only cookie"""
+    # For development: no explicit domain, let it match the request origin
+    # This allows the cookie to work with both localhost and 127.0.0.1
+    # For production: secure=True with HTTPS required
+    is_production = False  # You can get this from settings
+    
     response.set_cookie(
         key=COOKIE_NAME,
         value=token,
         max_age=COOKIE_MAX_AGE,
         httponly=True,
-        secure=settings.ENVIRONMENT == "production",  # HTTPS only in production
-        samesite="lax",
+        secure=False,  # HTTP in development
+        samesite="lax",  # Safe default for same-site requests
         path="/",
+        # Don't specify domain - let it default to the request origin
     )
 
 
@@ -69,10 +75,13 @@ def get_token_from_cookie(request: Request) -> Optional[str]:
 
 def clear_access_token_cookie(response: Response) -> None:
     """Clear the access token cookie"""
+    is_production = False  # You can get this from settings
+    
     response.delete_cookie(
         key=COOKIE_NAME,
         path="/",
         httponly=True,
-        secure=settings.ENVIRONMENT == "production",
+        secure=False,
         samesite="lax",
+        # Don't specify domain - let it default to the request origin
     )

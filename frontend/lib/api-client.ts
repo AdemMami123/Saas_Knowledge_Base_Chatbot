@@ -7,9 +7,11 @@ import type {
   RegisterRequest,
   LoginRequest,
   CreateTenantRequest,
+  Document,
+  DocumentListResponse,
 } from './types'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000'
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
 
 class ApiClient {
   private client: AxiosInstance
@@ -32,6 +34,17 @@ class ApiClient {
           if (tenantId && config.headers) {
             config.headers['X-Tenant-ID'] = tenantId
           }
+          
+          // Debug logging
+          console.log('API Request:', {
+            method: config.method?.toUpperCase(),
+            url: config.url,
+            headers: {
+              'X-Tenant-ID': tenantId || 'not set',
+              'Content-Type': config.headers['Content-Type']
+            },
+            withCredentials: config.withCredentials
+          })
         }
         return config
       },
@@ -46,9 +59,15 @@ class ApiClient {
       (error: AxiosError<{ detail: string }>) => {
         // Handle common errors
         if (error.response?.status === 401) {
-          // Handle unauthorized - redirect to login
-          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-            console.error('Unauthorized - redirecting to login')
+          // Handle unauthorized - redirect to login only if not already on login/register
+          if (typeof window !== 'undefined' && 
+              !window.location.pathname.includes('/login') &&
+              !window.location.pathname.includes('/register')) {
+            console.error('Unauthorized - clearing auth and redirecting to login')
+            // Clear localStorage
+            localStorage.removeItem('current_tenant_id')
+            localStorage.removeItem('app-storage')
+            // Redirect to login
             window.location.href = '/login'
           }
         }
@@ -78,28 +97,43 @@ class ApiClient {
   }
 
   // Document endpoints
-  async getDocuments(tenantId: string) {
-    const response = await this.client.get(`/api/documents`, {
-      params: { tenant_id: tenantId },
+  async getDocuments(skip: number = 0, limit: number = 100): Promise<DocumentListResponse> {
+    const response = await this.client.get('/api/documents', {
+      params: { skip, limit },
     })
     return response.data
   }
 
-  async uploadDocument(tenantId: string, file: File) {
+  async getDocument(documentId: string): Promise<Document> {
+    const response = await this.client.get(`/api/documents/${documentId}`)
+    return response.data
+  }
+
+  async uploadDocument(file: File, onProgress?: (progress: number) => void): Promise<Document> {
     const formData = new FormData()
     formData.append('file', file)
-    formData.append('tenant_id', tenantId)
 
     const response = await this.client.post('/api/documents', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+      onUploadProgress: (progressEvent) => {
+        if (onProgress && progressEvent.total) {
+          const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total)
+          onProgress(progress)
+        }
+      },
     })
     return response.data
   }
 
-  async deleteDocument(documentId: string) {
+  async deleteDocument(documentId: string): Promise<{ message: string }> {
     const response = await this.client.delete(`/api/documents/${documentId}`)
+    return response.data
+  }
+
+  async triggerIngestion(documentId: string): Promise<{ message: string; document_id: string; status: string }> {
+    const response = await this.client.post(`/api/documents/${documentId}/ingest`)
     return response.data
   }
 

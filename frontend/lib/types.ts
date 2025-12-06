@@ -53,3 +53,23 @@ export interface SwitchTenantRequest {
 export interface ApiError {
   detail: string
 }
+
+export interface Document {
+  id: string
+  tenant_id: string
+  title: string
+  type: 'pdf' | 'docx' | 'txt'
+  storage_path: string
+  file_size: number
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  error_message?: string
+  chunk_count: number
+  uploaded_by?: string
+  created_at: string
+  updated_at: string
+}
+
+export interface DocumentListResponse {
+  documents: Document[]
+  total: number
+}

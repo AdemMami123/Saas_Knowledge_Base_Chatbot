@@ -119,7 +119,7 @@ class Document(Base):
     type = Column(String, nullable=False)  # pdf, docx, txt, url, etc.
     storage_path = Column(String)  # S3 path or URL
     file_size = Column(Integer)  # in bytes
-    status = Column(Enum(DocumentStatus), default=DocumentStatus.PENDING)
+    status = Column(String, default=DocumentStatus.PENDING.value)  # Store as VARCHAR
     error_message = Column(Text)
     chunk_count = Column(Integer, default=0)
     uploaded_by = Column(UUID(as_uuid=True), ForeignKey("users.id"))
