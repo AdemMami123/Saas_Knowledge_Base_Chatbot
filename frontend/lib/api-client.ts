@@ -9,6 +9,12 @@ import type {
   CreateTenantRequest,
   Document,
   DocumentListResponse,
+  ChatRequest,
+  ChatResponse,
+  ConversationResponse,
+  ConversationWithMessages,
+  UsageStats,
+  StreamEvent,
 } from './types'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
@@ -152,6 +158,82 @@ class ApiClient {
       params: { tenant_id: tenantId },
     })
     return response.data
+  }
+
+  // RAG Chat endpoints
+  async chatWithRAG(request: ChatRequest): Promise<ChatResponse> {
+    const response = await this.client.post('/api/chat', request)
+    return response.data
+  }
+
+  async streamChatWithRAG(request: ChatRequest): Promise<ReadableStream<StreamEvent>> {
+    const response = await fetch(`${API_URL}/api/chat/stream`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': this.getAuthHeader(),
+      },
+      body: JSON.stringify(request),
+    })
+
+    if (!response.ok) {
+      throw new Error(`Stream failed: ${response.statusText}`)
+    }
+
+    return response.body as ReadableStream<StreamEvent>
+  }
+
+  async getConversations(skip: number = 0, limit: number = 50): Promise<ConversationResponse[]> {
+    const response = await this.client.get('/api/chat/conversations', {
+      params: { skip, limit },
+    })
+    // Handle both wrapped and unwrapped responses
+    const data = response.data
+    return Array.isArray(data) ? data : (data.conversations || data.items || [])
+  }
+
+  async getConversation(conversationId: string): Promise<ConversationWithMessages> {
+    const response = await this.client.get(`/api/chat/conversations/${conversationId}`)
+    return response.data
+  }
+
+  async searchConversations(query: string, limit: number = 20): Promise<ConversationResponse[]> {
+    const response = await this.client.get('/api/chat/conversations/search', {
+      params: { query, limit },
+    })
+    // Handle both wrapped and unwrapped responses
+    const data = response.data
+    return Array.isArray(data) ? data : (data.conversations || data.items || data.results || [])
+  }
+
+  async generateConversationTitle(conversationId: string): Promise<ConversationResponse> {
+    const response = await this.client.post(`/api/chat/conversations/${conversationId}/generate-title`)
+    return response.data
+  }
+
+  async deleteConversation(conversationId: string): Promise<{ message: string }> {
+    const response = await this.client.delete(`/api/chat/conversations/${conversationId}`)
+    return response.data
+  }
+
+  async exportConversation(conversationId: string, format: 'markdown' | 'json' | 'text' = 'markdown'): Promise<string> {
+    const response = await this.client.get(`/api/chat/conversations/${conversationId}/export`, {
+      params: { format },
+    })
+    return response.data
+  }
+
+  async getUsageStats(): Promise<UsageStats> {
+    const response = await this.client.get('/api/chat/usage')
+    return response.data
+  }
+
+  private getAuthHeader(): string {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('access_token')
+      return `Bearer ${token || ''}`
+    }
+    return ''
   }
 
   // Tenant endpoints

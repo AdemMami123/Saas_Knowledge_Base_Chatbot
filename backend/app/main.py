@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
-from app.api.routes import auth, tenants, documents
+from app.api.routes import auth, tenants, documents, chat, chat_streaming
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -40,10 +40,11 @@ async def health_check():
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(tenants.router, prefix="/api/tenants", tags=["Tenants"])
 app.include_router(documents.router, prefix="/api/documents", tags=["Documents"])
+app.include_router(chat.router, prefix="/api", tags=["Chat"])
+app.include_router(chat_streaming.router, prefix="/api", tags=["Chat Streaming"])
 
 # Future routers:
-# from app.api.routes import chat, billing
-# app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
+# from app.api.routes import billing
 # app.include_router(billing.router, prefix="/api/billing", tags=["billing"])
 
 

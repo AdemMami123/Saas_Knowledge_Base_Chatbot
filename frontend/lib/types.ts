@@ -73,3 +73,63 @@ export interface DocumentListResponse {
   documents: Document[]
   total: number
 }
+
+// Chat/RAG Types
+export interface ChatRequest {
+  question: string
+  conversation_id?: string
+  document_ids?: string[]
+}
+
+export interface SourceReference {
+  document_id: string
+  document_title: string
+  chunk_content: string
+  similarity?: number
+}
+
+export interface ChatResponse {
+  id: string
+  question: string
+  answer: string
+  sources: SourceReference[]
+  tokens_used: number
+  created_at: string
+}
+
+export interface ConversationResponse {
+  id: string
+  title: string
+  created_at: string
+  updated_at: string
+  message_count?: number
+}
+
+export interface ConversationWithMessages extends ConversationResponse {
+  messages: ChatMessage[]
+}
+
+export interface ChatMessage {
+  id: string
+  conversation_id: string
+  role: 'user' | 'assistant'
+  content: string
+  sources_data?: Record<string, any>
+  created_at: string
+}
+
+export interface UsageStats {
+  messages_used: number
+  messages_limit: number
+  documents_used: number
+  documents_limit: number
+  storage_used_mb: number
+  storage_limit_mb: number
+  plan_name: string
+}
+
+export interface StreamEvent {
+  type: 'token' | 'sources' | 'conversation_id' | 'done' | 'error'
+  content?: string | any[]
+}
+

@@ -110,6 +110,92 @@ async def get_current_tenant(
     return tenant
 
 
+async def get_current_user_with_tenant(
+    request: Request,
+    db: AsyncSession = Depends(get_db)
+) -> tuple[User, Tenant]:
+    """
+    Get both current user and tenant in a single dependency.
+    This is a convenience function for endpoints that need both.
+    """
+    # Get user
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Could not validate credentials",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    
+    token = get_token_from_cookie(request)
+    if not token:
+        raise credentials_exception
+    
+    token_data: Optional[TokenData] = verify_token(token)
+    if token_data is None or token_data.user_id is None:
+        raise credentials_exception
+    
+    try:
+        user_id = UUID(token_data.user_id)
+    except ValueError:
+        raise credentials_exception
+    
+    result = await db.execute(
+        select(User).where(User.id == user_id, User.is_active == True)
+    )
+    user = result.scalar_one_or_none()
+    
+    if user is None:
+        raise credentials_exception
+    
+    # Get tenant
+    tenant_id_str = request.headers.get("X-Tenant-ID")
+    
+    if not tenant_id_str:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="X-Tenant-ID header is required"
+        )
+    
+    try:
+        tenant_id = UUID(tenant_id_str)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid tenant ID format"
+        )
+    
+    # Check membership
+    result = await db.execute(
+        select(Membership).where(
+            Membership.user_id == user.id,
+            Membership.tenant_id == tenant_id
+        )
+    )
+    membership = result.scalar_one_or_none()
+    
+    if membership is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have access to this tenant"
+        )
+    
+    # Get tenant
+    result = await db.execute(
+        select(Tenant).where(
+            Tenant.id == tenant_id,
+            Tenant.is_active == True
+        )
+    )
+    tenant = result.scalar_one_or_none()
+    
+    if tenant is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Tenant not found or inactive"
+        )
+    
+    return user, tenant
+
+
 async def get_optional_current_user(
     request: Request,
     db: AsyncSession = Depends(get_db)

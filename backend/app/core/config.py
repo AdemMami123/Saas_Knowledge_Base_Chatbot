@@ -55,12 +55,27 @@ class Settings(BaseSettings):
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
 
-    # OpenAI
+    # OpenAI / Google AI
     OPENAI_API_KEY: str = ""
-    LLM_MODEL: str = "gpt-4-turbo-preview"
+    GOOGLE_API_KEY: str = ""
+    LLM_MODEL: str = "gemini-2.0-flash-001"
     EMBEDDING_MODEL: str = "text-embedding-3-small"
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200
+
+    # RAG Advanced Features
+    # Hybrid Search configuration
+    HYBRID_SEARCH_VECTOR_WEIGHT: float = 0.7
+    HYBRID_SEARCH_KEYWORD_WEIGHT: float = 0.3
+
+    # Multi-Query Retrieval configuration
+    MULTI_QUERY_NUM_VARIATIONS: int = 3  # 1-5 query variations
+    MULTI_QUERY_TEMPERATURE: float = 0.7  # LLM temperature for variation generation
+    MULTI_QUERY_ENABLED: bool = True  # Enable multi-query retrieval by default
+
+    # Query Reformulation configuration
+    QUERY_REFORMULATION_ENABLED: bool = True
+    QUERY_REFORMULATION_CONTEXT_TURNS: int = 3  # Number of previous turns to consider
 
     # File Storage
     UPLOAD_DIR: str = "./uploads"
