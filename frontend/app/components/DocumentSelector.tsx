@@ -85,82 +85,49 @@ export function DocumentSelector({
 
   return (
     <div ref={dropdownRef} className={`relative ${className}`}>
-      {/* Selector Button */}
+      {/* Compact Selector Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-3 bg-white border border-slate-300 rounded-lg hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition flex items-center justify-between"
+        className="w-full px-3 py-2.5 bg-white border-2 border-blue-200 rounded-xl hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-300 transition flex items-center justify-between gap-2"
       >
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <FileText size={18} className="text-slate-500 flex-shrink-0" />
-          <div className="flex-1 min-w-0 flex items-center gap-2 flex-wrap">
+          <FileText size={16} className="text-blue-600 flex-shrink-0" />
+          <div className="flex-1 min-w-0">
             {selectedDocumentIds.length === 0 ? (
-              <span className="text-slate-500 text-sm">Search all documents</span>
+              <span className="text-slate-600 text-sm font-medium">All documents</span>
             ) : (
-              <>
-                <span className="text-sm text-slate-700 flex-shrink-0">
-                  {selectedDocumentIds.length} selected:
-                </span>
-                <div className="flex gap-1 flex-wrap">
-                  {selectedDocuments.slice(0, 2).map((doc) => (
-                    <span
-                      key={doc.id}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium"
-                    >
-                      {doc.title.length > 20 ? `${doc.title.substring(0, 20)}...` : doc.title}
-                      <button
-                        onClick={(e) => removeDocument(doc.id, e)}
-                        className="hover:bg-blue-200 rounded-full p-0.5"
-                      >
-                        <X size={12} />
-                      </button>
-                    </span>
-                  ))}
-                  {selectedDocumentIds.length > 2 && (
-                    <span className="text-xs text-slate-500 px-2 py-0.5">
-                      +{selectedDocumentIds.length - 2} more
-                    </span>
-                  )}
-                </div>
-              </>
+              <span className="text-sm font-medium text-blue-600">
+                {selectedDocumentIds.length} selected
+              </span>
             )}
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          {selectedDocumentIds.length > 0 && (
-            <button
-              onClick={clearAll}
-              className="text-xs text-slate-500 hover:text-slate-700 px-2 py-1 rounded hover:bg-slate-100"
-            >
-              Clear
-            </button>
-          )}
-          <ChevronDown
-            size={18}
-            className={`text-slate-500 transition-transform ${isOpen ? 'rotate-180' : ''}`}
-          />
-        </div>
+        <ChevronDown
+          size={16}
+          className={`text-blue-600 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+        />
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute z-50 w-full mt-2 bg-white border border-slate-300 rounded-lg shadow-lg max-h-96 overflow-hidden">
+        <div className="absolute z-50 w-full mt-2 bg-white border-2 border-blue-200 rounded-xl shadow-2xl max-h-80 overflow-hidden">
           {/* Search Input */}
-          <div className="p-3 border-b border-slate-200">
+          <div className="p-3 border-b border-blue-100 bg-blue-50/50">
             <div className="relative">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search documents..."
-                className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                className="w-full pl-8 pr-3 py-2 border border-blue-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-300 text-sm"
                 onClick={(e) => e.stopPropagation()}
               />
             </div>
           </div>
 
           {/* Document List */}
-          <div className="max-h-64 overflow-y-auto">
+          <div className="max-h-56 overflow-y-auto">
             {loading ? (
               <div className="p-4 text-center text-slate-500 text-sm">Loading documents...</div>
             ) : filteredDocuments.length === 0 ? (
@@ -175,16 +142,16 @@ export function DocumentSelector({
                     <button
                       key={doc.id}
                       onClick={() => toggleDocument(doc.id)}
-                      className={`w-full px-4 py-2.5 text-left hover:bg-slate-50 transition flex items-center gap-3 ${
-                        isSelected ? 'bg-blue-50' : ''
+                      className={`w-full px-3 py-2 text-left hover:bg-blue-50 transition flex items-center gap-2.5 text-sm ${
+                        isSelected ? 'bg-blue-100/60 border-l-4 border-blue-600' : 'border-l-4 border-transparent'
                       }`}
                     >
                       <div
-                        className={`flex-shrink-0 w-4 h-4 border-2 rounded ${
+                        className={`flex-shrink-0 w-4 h-4 border-2 rounded-md flex items-center justify-center transition ${
                           isSelected
                             ? 'bg-blue-600 border-blue-600'
-                            : 'border-slate-300'
-                        } flex items-center justify-center`}
+                            : 'border-slate-300 hover:border-blue-400'
+                        }`}
                       >
                         {isSelected && (
                           <svg
@@ -201,8 +168,8 @@ export function DocumentSelector({
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-slate-900 truncate">
-                          {doc.title}
+                        <div className="font-medium text-slate-900 truncate text-sm">
+                          {doc.title.length > 40 ? `${doc.title.substring(0, 40)}...` : doc.title}
                         </div>
                         <div className="text-xs text-slate-500">
                           {new Date(doc.created_at).toLocaleDateString()}
@@ -215,24 +182,22 @@ export function DocumentSelector({
             )}
           </div>
 
-          {/* Footer with selection count */}
+          {/* Footer */}
           {filteredDocuments.length > 0 && (
-            <div className="p-3 border-t border-slate-200 bg-slate-50">
-              <div className="flex justify-between items-center text-xs text-slate-600">
-                <span>
-                  {selectedDocumentIds.length === 0
-                    ? 'No documents selected (searching all)'
-                    : `${selectedDocumentIds.length} of ${documents.length} selected`}
-                </span>
-                {selectedDocumentIds.length > 0 && (
-                  <button
-                    onClick={clearAll}
-                    className="text-blue-600 hover:text-blue-700 font-medium"
-                  >
-                    Clear all
-                  </button>
-                )}
-              </div>
+            <div className="p-2.5 border-t border-blue-100 bg-blue-50/50 flex justify-between items-center">
+              <span className="text-xs text-slate-600">
+                {selectedDocumentIds.length === 0
+                  ? 'No filter'
+                  : `${selectedDocumentIds.length}/${documents.length} selected`}
+              </span>
+              {selectedDocumentIds.length > 0 && (
+                <button
+                  onClick={clearAll}
+                  className="text-xs text-blue-600 hover:text-blue-700 font-semibold hover:bg-blue-200/50 px-2 py-1 rounded transition"
+                >
+                  Clear
+                </button>
+              )}
             </div>
           )}
         </div>
