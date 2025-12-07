@@ -16,9 +16,11 @@ Successfully implemented a full RAG (Retrieval Augmented Generation) chat system
 - `backend/app/core/config.py` - Added GOOGLE_API_KEY setting
 
 ```python
-GOOGLE_API_KEY=AIzaSyC9o24PG-jSSUPBOA7MSAbgnx5skc517JY
+GOOGLE_API_KEY=your_google_api_key_here
 LLM_MODEL=gemini-2.0-flash-001
 ```
+
+**⚠️ NOTE:** Store actual API keys in `.env` file only (which is gitignored)
 
 ### 3. **RAG Service** ✅
 **New File:** `backend/app/services/rag_service.py`

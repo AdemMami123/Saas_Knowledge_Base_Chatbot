@@ -41,12 +41,29 @@ coverage/
 .pytest_cache/
 .nyc_output
 
-# Environment
+# Environment Variables (DO NOT COMMIT)
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+.env.*.local
+*.env
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Secrets and API Keys (DO NOT COMMIT)
+*.key
+*.pem
+*.p12
+*.pfx
+*secret*
+*token*
+*credentials*
+*.oauth
+.aws/
+.ssh/
 
 # IDEs
 .vscode/
@@ -89,3 +106,11 @@ Thumbs.db
 infra/minio-data/
 infra/postgres-data/
 infra/redis-data/
+
+# IDE specific files
+*.swp
+*.swo
+.vscode/settings.json
+.vscode/launch.json
+.DS_Store
+Thumbs.db

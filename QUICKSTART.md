@@ -77,7 +77,7 @@ pip install -r requirements/dev.txt
 alembic upgrade head
 
 # Start development server
-uvicorn app.main:app --reload --port 8000
+python -muvicorn app.main:app --reload --port 8000
 ```
 
 **Verify:**
